@@ -1,6 +1,6 @@
 // Nexus Lite — "porteiro" que guarda o app no celular para abrir sem internet.
 // Ao mudar o app, troque a versão abaixo (v1 -> v2) para o celular baixar a nova.
-const VERSAO = 'nexus-lite-v5';
+const VERSAO = 'nexus-lite-v6';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icone-180.png', './icone-512.png'];
 
 self.addEventListener('install', e => {
@@ -11,6 +11,13 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(ks => Promise.all(ks.filter(k => k !== VERSAO).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
+});
+
+// Toque na notificação: volta para o app
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true})
+    .then(cs => cs.length ? cs[0].focus() : self.clients.openWindow('./')));
 });
 
 self.addEventListener('fetch', e => {
